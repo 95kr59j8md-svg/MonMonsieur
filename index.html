@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarnetNotes – Gestion scolaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1ec;--card:#fff;--ink:#1b2a22;--mute:#5e6b63;--line:#d9dfd8;--g:#0b5d34;--g2:#157a47;--y:#f2b705;--r:#b3382c;--soft:#e4efe7}
+@media(prefers-color-scheme:dark){:root{--bg:#121a15;--card:#1b261f;--ink:#e8efe9;--mute:#9bab9f;--line:#2c3a31;--g:#0a4527;--g2:#3fae72;--soft:#223329}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Source Sans 3",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{font-family:"Bricolage Grotesque","Source Sans 3",sans-serif;margin:0;line-height:1.2}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+nav{background:var(--g);color:#fff;padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{font:700 21px "Bricolage Grotesque",sans-serif;padding:4px 10px 2px}
+.etab{font-size:13px;opacity:.8;padding:0 10px 16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav button{background:none;border:0;border-left:4px solid transparent;color:#fff;text-align:left;padding:11px 12px;border-radius:0 8px 8px 0;cursor:pointer;opacity:.85}
+nav button.on{border-color:var(--y);background:rgba(255,255,255,.12);opacity:1;font-weight:600}
+nav .out{margin-top:auto;opacity:.7;font-size:14px}
+main{padding:26px clamp(14px,3vw,36px);max-width:1100px;width:100%}
+main>h2{font-size:28px;margin-bottom:4px}.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:4px;flex:1;min-width:140px}
+input,select{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-height:44px}
+.btn{background:var(--g2);color:#fff;border:0;border-radius:8px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.alt{background:var(--soft);color:var(--ink)}.btn.sm{min-height:34px;padding:5px 12px;font-size:14px}.btn.del{background:none;color:var(--r);padding:5px 8px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--y);border-radius:10px;padding:14px}
+.stat b{font:700 30px "Bricolage Grotesque",sans-serif;display:block}.stat span{color:var(--mute);font-size:14px}
+.bar{display:flex;align-items:center;gap:10px;margin:7px 0}.bar i{display:block;height:14px;background:var(--g2);border-radius:3px}
+.bar span{min-width:90px;font-size:14px}.empty{color:var(--mute);padding:18px;text-align:center}
+.note{width:84px;text-align:center}
+.auth{max-width:420px;margin:7vh auto;padding:0 16px}.auth h1{font-size:34px;color:var(--g2)}
+.auth form{display:flex;flex-direction:column;gap:12px}
+.tabs{display:flex;gap:8px;margin:16px 0}.tabs .btn{flex:1}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;display:none;z-index:9;max-width:90vw}
+.warn{background:#fff3cd;color:#5c4400;padding:8px 14px;font-size:14px;text-align:center}
+#bul{display:none}
+@media(max-width:760px){
+ .shell{display:block}
+ nav{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;padding:0;gap:0;z-index:5;border-top:3px solid var(--y)}
+ nav .brand,nav .etab{display:none}
+ nav button{flex:1;text-align:center;border:0;border-radius:0;padding:12px 2px;font-size:13px}
+ nav button.on{background:rgba(255,255,255,.18)}
+ main{padding-bottom:90px}
+}
+@media print{
+ body{background:#fff;color:#000}#app,#toast{display:none!important}#bul{display:block;padding:10mm;font-family:Georgia,serif}
+ #bul h1{font-size:22px;text-align:center}#bul table{margin:14px 0}#bul th,#bul td{border:1px solid #000;color:#000}
+ .sig{display:flex;justify-content:space-between;margin-top:40px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="bul"></div>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ===== CONFIGURATION =====
+   Laissez vide pour tester sur un seul appareil (mode local).
+   Renseignez ces deux valeurs (Supabase > Project Settings > API) pour avoir
+   des comptes et une base de données séparée par établissement. */
+const CFG={url:"",key:""};
+const PERIODES=["Trimestre 1","Trimestre 2","Trimestre 3"];
+const TYPES=["Interrogation","Devoir","Composition","Examen"];
+const TABLES=["classes","eleves","matieres","notes"];
+
+const sb=(CFG.url&&CFG.key&&window.supabase)?supabase.createClient(CFG.url,CFG.key):null;
+const S={user:null,tab:"dash",mode:"login",d:{classes:[],eleves:[],matieres:[],notes:[]},sel:{}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>n==null?"–":(Math.round(n*100)/100).toFixed(2).replace(".",",");
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",3500)}
+
+/* ===== DONNÉES ===== */
+async function load(){
+  for(const t of TABLES){
+    if(sb){const{data,error}=await sb.from(t).select("*");if(error)toast(error.message);S.d[t]=data||[]}
+    else S.d[t]=JSON.parse(localStorage.getItem("cn_"+t)||"[]");
+  }
+}
+const keep=t=>{if(!sb)localStorage.setItem("cn_"+t,JSON.stringify(S.d[t]))};
+async function add(t,o){
+  if(sb){const{data,error}=await sb.from(t).insert(o).select().single();if(error){toast(error.message);return null}S.d[t].push(data);return data}
+  o.id=crypto.randomUUID();S.d[t].push(o);keep(t);return o;
+}
+async function del(t,id){
+  if(!confirm("Supprimer définitivement cet élément et ce qui en dépend ?"))return;
+  if(sb){const{error}=await sb.from(t).delete().eq("id",id);if(error)return toast(error.message)}
+  S.d[t]=S.d[t].filter(x=>x.id!==id);
+  if(t==="classes"){S.d.eleves.filter(e=>e.classe_id===id).forEach(e=>S.d.notes=S.d.notes.filter(n=>n.eleve_id!==e.id));S.d.eleves=S.d.eleves.filter(e=>e.classe_id!==id)}
+  if(t==="eleves")S.d.notes=S.d.notes.filter(n=>n.eleve_id!==id);
+  if(t==="matieres")S.d.notes=S.d.notes.filter(n=>n.matiere_id!==id);
+  TABLES.forEach(keep);render();
+}
+async function saveNote(eid,mid,per,type,val){
+  const ex=S.d.notes.find(n=>n.eleve_id===eid&&n.matiere_id===mid&&n.periode===per&&n.type===type);
+  if(val===""){if(ex){if(sb)await sb.from("notes").delete().eq("id",ex.id);S.d.notes=S.d.notes.filter(n=>n!==ex);keep("notes")}return}
+  const v=parseFloat(val.replace(",","."));
+  if(isNaN(v)||v<0||v>20){toast("La note doit être comprise entre 0 et 20.");return}
+  if(ex){if(sb){const{error}=await sb.from("notes").update({valeur:v}).eq("id",ex.id);if(error)return toast(error.message)}ex.valeur=v;keep("notes")}
+  else await add("notes",{eleve_id:eid,matiere_id:mid,periode:per,type,valeur:v});
+}
+
+/* ===== CALCULS ===== */
+function moyMat(eid,mid,per){
+  const ns=S.d.notes.filter(n=>n.eleve_id===eid&&n.matiere_id===mid&&(per==="all"||n.periode===per));
+  return ns.length?ns.reduce((a,n)=>a+Number(n.valeur),0)/ns.length:null;
+}
+function moyGen(eid,per){
+  let s=0,c=0;
+  for(const m of S.d.matieres){const x=moyMat(eid,m.id,per);if(x!=null){s+=x*Number(m.coef);c+=Number(m.coef)}}
+  return c?s/c:null;
+}
+function classement(cid,per){
+  const l=S.d.eleves.filter(e=>e.classe_id===cid).map(e=>({e,m:moyGen(e.id,per)}));
+  const ok=l.filter(x=>x.m!=null).sort((a,b)=>b.m-a.m);
+  ok.forEach(x=>x.rang=1+ok.filter(y=>y.m>x.m).length);
+  return{ok,all:l,sans:l.filter(x=>x.m==null)};
+}
+const appr=m=>m==null?"":m>=16?"Très bien":m>=14?"Bien":m>=12?"Assez bien":m>=10?"Passable":"Insuffisant";
+const rg=r=>r===1?"1er":r+"e";
+const cls=id=>S.d.classes.find(c=>c.id===id)?.nom||"";
+const ens=id=>S.d.classes.find(c=>c.id===id)?.enseignant||"";
+const ecole=()=>S.user?.user_metadata?.etab||localStorage.getItem("cn_etab")||"Établissement scolaire";
+const opts=(arr,sel,lab=x=>x,val=x=>x)=>arr.map(x=>`<option value="${esc(val(x))}"${val(x)===sel?" selected":""}>${esc(lab(x))}</option>`).join("");
+
+/* ===== VUES ===== */
+const TABS=[["dash","Accueil"],["etab","École"],["classes","Classes"],["eleves","Élèves"],["matieres","Matières"],["notes","Notes"],["res","Résultats"]];
+function render(){
+  if(sb&&!S.user)return authView();
+  const etab=ecole();
+  $("#app").innerHTML=(sb?"":`<div class="warn">Mode local : les données restent sur cet appareil. Voir le guide pour activer les comptes.</div>`)+
+  `<div class="shell"><nav><div class="brand">CarnetNotes</div><div class="etab">${esc(etab)}</div>
+  ${TABS.map(([k,l])=>`<button class="${S.tab===k?"on":""}" onclick="go('${k}')">${l}</button>`).join("")}
+  ${sb?`<button class="out" onclick="logout()">Se déconnecter</button>`:""}</nav><main>${view()}</main></div>`;
+}
+const go=t=>{S.tab=t;render();scrollTo(0,0)};
+function view(){return({dash,etab:etabView,classes,eleves,matieres,notes,res})[S.tab]()}
+
+function dash(){
+  const d=S.d,moys=d.classes.map(c=>{const l=classement(c.id,"all").ok;return{c,m:l.length?l.reduce((a,x)=>a+x.m,0)/l.length:null}});
+  return`<h2>Tableau de bord</h2><p class="sub">Vue d’ensemble de votre établissement.</p>
+  <div class="grid"><div class="stat"><b>${d.eleves.length}</b><span>Élèves</span></div><div class="stat"><b>${d.classes.length}</b><span>Classes</span></div>
+  <div class="stat"><b>${d.matieres.length}</b><span>Matières</span></div><div class="stat"><b>${d.notes.length}</b><span>Notes saisies</span></div></div>
+  <div class="card"><h3>Moyenne générale par classe</h3>${d.classes.length?moys.map(x=>`<div class="bar"><span>${esc(x.c.nom)}</span><i style="width:${(x.m||0)*4.5}%"></i><b>${fmt(x.m)}</b></div>`).join(""):`<p class="empty">Commencez par créer une classe.</p>`}</div>`;
+}
+function classes(){
+  return`<h2>Classes</h2><p class="sub">Créez les classes de votre établissement.</p>
+  <form class="card row" onsubmit="return addClasse(event)"><label>Nom de la classe<input name="nom" required placeholder="Ex. 6e A"></label><label>Chargé de classe (enseignant)<input name="ens" placeholder="Ex. M. Koffi AMEGAN"></label><button class="btn">Ajouter la classe</button></form>
+  <div class="card tw">${S.d.classes.length?`<table><tr><th>Classe</th><th>Chargé de classe</th><th>Élèves</th><th></th></tr>${S.d.classes.map(c=>`<tr><td>${esc(c.nom)}</td><td>${esc(c.enseignant||"–")} <button class="btn sm alt" onclick="editEns('${c.id}')">Modifier</button></td><td>${S.d.eleves.filter(e=>e.classe_id===c.id).length}</td><td><button class="btn del" onclick="del('classes','${c.id}')">Supprimer</button></td></tr>`).join("")}</table>`:`<p class="empty">Aucune classe pour le moment.</p>`}</div>`;
+}
+async function addClasse(e){e.preventDefault();const f=e.target;await add("classes",{nom:f.nom.value.trim(),enseignant:f.ens.value.trim()});render();return false}
+function eleves(){
+  const f=S.sel.fe||"",l=S.d.eleves.filter(e=>!f||e.classe_id===f);
+  return`<h2>Élèves</h2><p class="sub">Le matricule est attribué automatiquement.</p>
+  ${S.d.classes.length?`<form class="card row" onsubmit="return addEleve(event)"><label>Nom<input name="nom" required></label><label>Prénoms<input name="prenoms" required></label>
+  <label>Classe<select name="classe">${opts(S.d.classes,S.d.classes[0].id,c=>c.nom,c=>c.id)}</select></label><button class="btn">Inscrire l’élève</button></form>`:`<div class="card empty">Créez d’abord une classe.</div>`}
+  <div class="card"><label>Filtrer par classe<select onchange="S.sel.fe=this.value;render()"><option value="">Toutes les classes</option>${opts(S.d.classes,f,c=>c.nom,c=>c.id)}</select></label></div>
+  <div class="card tw">${l.length?`<table><tr><th>Matricule</th><th>Nom</th><th>Prénoms</th><th>Classe</th><th></th></tr>${l.map(e=>`<tr><td>${esc(e.matricule)}</td><td>${esc(e.nom)}</td><td>${esc(e.prenoms)}</td><td>${esc(cls(e.classe_id))}</td><td><button class="btn del" onclick="del('eleves','${e.id}')">Supprimer</button></td></tr>`).join("")}</table>`:`<p class="empty">Aucun élève inscrit.</p>`}</div>`;
+}
+async function addEleve(e){
+  e.preventDefault();const f=e.target;
+  const mat="MAT-"+new Date().getFullYear()+"-"+String(S.d.eleves.length+1).padStart(4,"0");
+  await add("eleves",{matricule:mat,nom:f.nom.value.trim().toUpperCase(),prenoms:f.prenoms.value.trim(),classe_id:f.classe.value});
+  toast("Élève inscrit : "+mat);render();return false;
+}
+function matieres(){
+  return`<h2>Matières</h2><p class="sub">Chaque matière a un coefficient utilisé dans la moyenne générale.</p>
+  <form class="card row" onsubmit="return addMat(event)"><label>Matière<input name="nom" required placeholder="Ex. Mathématiques"></label><label>Coefficient<input name="coef" type="number" min="0.5" step="0.5" value="1" required></label><button class="btn">Ajouter la matière</button></form>
+  <div class="card tw">${S.d.matieres.length?`<table><tr><th>Matière</th><th>Coefficient</th><th></th></tr>${S.d.matieres.map(m=>`<tr><td>${esc(m.nom)}</td><td>${m.coef}</td><td><button class="btn del" onclick="del('matieres','${m.id}')">Supprimer</button></td></tr>`).join("")}</table>`:`<p class="empty">Aucune matière pour le moment.</p>`}</div>`;
+}
+async function addMat(e){e.preventDefault();const f=e.target;await add("matieres",{nom:f.nom.value.trim(),coef:parseFloat(f.coef.value)});render();return false}
+function notes(){
+  const s=S.sel;s.nc=s.nc||S.d.classes[0]?.id;s.nm=s.nm||S.d.matieres[0]?.id;s.np=s.np||PERIODES[0];s.nt=s.nt||TYPES[0];
+  const l=S.d.eleves.filter(e=>e.classe_id===s.nc);
+  const ok=S.d.classes.length&&S.d.matieres.length;
+  return`<h2>Saisie des notes</h2><p class="sub">Notes sur 20. Chaque note est enregistrée dès que vous quittez la case.</p>
+  ${ok?`<div class="card row"><label>Classe<select onchange="S.sel.nc=this.value;render()">${opts(S.d.classes,s.nc,c=>c.nom,c=>c.id)}</select></label>
+  <label>Matière<select onchange="S.sel.nm=this.value;render()">${opts(S.d.matieres,s.nm,m=>m.nom,m=>m.id)}</select></label>
+  <label>Période<select onchange="S.sel.np=this.value;render()">${opts(PERIODES,s.np)}</select></label>
+  <label>Type<select onchange="S.sel.nt=this.value;render()">${opts(TYPES,s.nt)}</select></label></div>
+  <div class="card tw">${l.length?`<table><tr><th>Élève</th><th>Note /20</th></tr>${l.map(e=>{const n=S.d.notes.find(n=>n.eleve_id===e.id&&n.matiere_id===s.nm&&n.periode===s.np&&n.type===s.nt);
+  return`<tr><td>${esc(e.nom)} ${esc(e.prenoms)}</td><td><input class="note" inputmode="decimal" value="${n?String(n.valeur).replace(".",","):""}" aria-label="Note de ${esc(e.nom)}" onchange="saveNote('${e.id}','${s.nm}','${esc(s.np)}','${esc(s.nt)}',this.value.trim())"></td></tr>`}).join("")}</table>`:`<p class="empty">Cette classe n’a pas encore d’élèves.</p>`}</div>`
+  :`<div class="card empty">Ajoutez au moins une classe et une matière pour saisir des notes.</div>`}`;
+}
+function res(){
+  const s=S.sel;s.rc=s.rc||S.d.classes[0]?.id;s.rp=s.rp||PERIODES[0];
+  const r=s.rc?classement(s.rc,s.rp):{ok:[],sans:[]};
+  return`<h2>Résultats et bulletins</h2><p class="sub">Moyennes pondérées par les coefficients, avec classement (ex æquo possibles).</p>
+  <div class="card row"><label>Classe<select onchange="S.sel.rc=this.value;render()">${opts(S.d.classes,s.rc,c=>c.nom,c=>c.id)}</select></label>
+  <label>Période<select onchange="S.sel.rp=this.value;render()">${opts([...PERIODES,"all"],s.rp,p=>p==="all"?"Année complète":p)}</select></label>
+  <button class="btn alt" onclick="exportCSV()">Exporter en Excel (CSV)</button></div>
+  ${s.rc?`<p class="sub">Chargé de classe : <b>${esc(ens(s.rc)||"non renseigné")}</b></p>`:""}
+  <div class="card tw">${r.ok.length+r.sans.length?`<table><tr><th>Rang</th><th>Matricule</th><th>Élève</th><th>Moyenne</th><th>Appréciation</th><th></th></tr>
+  ${r.ok.map(x=>`<tr><td>${rg(x.rang)}</td><td>${esc(x.e.matricule)}</td><td>${esc(x.e.nom)} ${esc(x.e.prenoms)}</td><td class="n"><b>${fmt(x.m)}</b></td><td>${appr(x.m)}</td><td><button class="btn sm" onclick="bulletin('${x.e.id}')">Bulletin PDF</button></td></tr>`).join("")}
+  ${r.sans.map(x=>`<tr><td>–</td><td>${esc(x.e.matricule)}</td><td>${esc(x.e.nom)} ${esc(x.e.prenoms)}</td><td>Pas de notes</td><td></td><td></td></tr>`).join("")}</table>`:`<p class="empty">Aucun résultat à afficher.</p>`}</div>`;
+}
+function exportCSV(){
+  const s=S.sel,r=classement(s.rc,s.rp).ok;
+  const rows=[["Rang","Matricule","Nom","Prénoms","Moyenne","Appréciation"],...r.map(x=>[x.rang,x.e.matricule,x.e.nom,x.e.prenoms,fmt(x.m),appr(x.m)])];
+  const csv="\ufeff"+rows.map(l=>l.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="resultats-"+cls(s.rc)+".csv";a.click();
+}
+function bulletin(eid){
+  const s=S.sel,e=S.d.eleves.find(x=>x.id===eid),per=s.rp,cl=classement(e.classe_id,per);
+  const me=cl.ok.find(x=>x.e.id===eid),etab=ecole();
+  const lignes=S.d.matieres.map(m=>({m,x:moyMat(eid,m.id,per)})).filter(l=>l.x!=null);
+  $("#bul").innerHTML=`<h1>${esc(etab)}</h1><p style="text-align:center">Bulletin de notes – ${per==="all"?"Année complète":esc(per)}</p>
+  <p><b>Élève :</b> ${esc(e.nom)} ${esc(e.prenoms)}<br><b>Matricule :</b> ${esc(e.matricule)}<br><b>Classe :</b> ${esc(cls(e.classe_id))} (${cl.all.length} élèves)<br><b>Chargé de classe :</b> ${esc(ens(e.classe_id)||"–")}</p>
+  <table><tr><th>Matière</th><th>Coef.</th><th>Moyenne /20</th><th>Points</th></tr>
+  ${lignes.map(l=>`<tr><td>${esc(l.m.nom)}</td><td>${l.m.coef}</td><td>${fmt(l.x)}</td><td>${fmt(l.x*l.m.coef)}</td></tr>`).join("")}</table>
+  <p><b>Moyenne générale : ${fmt(me?.m)} /20</b> – Rang : ${me?rg(me.rang)+" sur "+cl.all.length:"–"}<br><b>Appréciation :</b> ${appr(me?.m)}</p>
+  <div class="sig"><span>Le titulaire</span><span>Le directeur</span></div>`;
+  window.print();
+}
+
+function etabView(){
+  return`<h2>Mon établissement</h2><p class="sub">Ce nom apparaît dans le menu et en tête de chaque bulletin.</p>
+  <form class="card row" onsubmit="return saveEtab(event)"><label>Nom de l’établissement<input name="nom" required value="${esc(S.user?.user_metadata?.etab||localStorage.getItem("cn_etab")||"")}" placeholder="Ex. Collège Saint-Joseph"></label><button class="btn">Enregistrer le nom</button></form>
+  <div class="card tw"><h3>Chargés de classe</h3><p class="sub">L’enseignant responsable de chaque classe figure sur les bulletins.</p>
+  ${S.d.classes.length?`<table><tr><th>Classe</th><th>Chargé de classe</th><th></th></tr>${S.d.classes.map(c=>`<tr><td>${esc(c.nom)}</td><td>${esc(c.enseignant||"Non renseigné")}</td><td><button class="btn sm alt" onclick="editEns('${c.id}')">Modifier</button></td></tr>`).join("")}</table>`:`<p class="empty">Créez d’abord une classe dans la page Classes.</p>`}</div>`;
+}
+async function saveEtab(e){
+  e.preventDefault();const v=e.target.nom.value.trim();
+  if(sb){const{data,error}=await sb.auth.updateUser({data:{etab:v}});if(error){toast(error.message);return false}S.user=data.user}
+  else localStorage.setItem("cn_etab",v);
+  toast("Nom de l’établissement enregistré.");render();return false;
+}
+async function editEns(id){
+  const c=S.d.classes.find(x=>x.id===id),v=prompt("Nom du chargé de classe (enseignant) :",c.enseignant||"");
+  if(v===null)return;
+  if(sb){const{error}=await sb.from("classes").update({enseignant:v.trim()}).eq("id",id);if(error)return toast(error.message)}
+  c.enseignant=v.trim();keep("classes");render();
+}
+
+/* ===== COMPTES ===== */
+function authView(){
+  const su=S.mode==="signup";
+  $("#app").innerHTML=`<div class="auth"><h1>CarnetNotes</h1><p class="sub">Gérez les élèves, les notes et les bulletins de votre établissement.</p>
+  <div class="tabs"><button class="btn ${su?"alt":""}" onclick="S.mode='login';authView()">Se connecter</button><button class="btn ${su?"":"alt"}" onclick="S.mode='signup';authView()">Créer un compte</button></div>
+  <form class="card" onsubmit="return doAuth(event)">
+  ${su?`<label>Nom de l’établissement<input name="etab" required></label>`:""}
+  <label>Adresse e-mail<input name="email" type="email" required autocomplete="email"></label>
+  <label>Mot de passe<input name="pw" type="password" minlength="8" required autocomplete="${su?"new-password":"current-password"}"></label>
+  <button class="btn">${su?"Créer le compte":"Se connecter"}</button></form></div>`;
+}
+async function doAuth(e){
+  e.preventDefault();const f=e.target;
+  if(S.mode==="signup"){
+    const{data,error}=await sb.auth.signUp({email:f.email.value,password:f.pw.value,options:{data:{etab:f.etab.value.trim()}}});
+    if(error)return toast(error.message)&&false;
+    if(!data.session){toast("Compte créé. Confirmez votre e-mail, puis connectez-vous.");S.mode="login";authView()}
+  }else{
+    const{error}=await sb.auth.signInWithPassword({email:f.email.value,password:f.pw.value});
+    if(error)toast("E-mail ou mot de passe incorrect.");
+  }
+  return false;
+}
+async function logout(){await sb.auth.signOut()}
+async function start(){
+  if(!sb){await load();return render()}
+  const{data}=await sb.auth.getSession();
+  sb.auth.onAuthStateChange(async(_,s)=>{S.user=s?.user||null;if(S.user)await load();render()});
+  S.user=data.session?.user||null;if(S.user)await load();render();
+}
+start();
+</script>
+</body>
+</html>
